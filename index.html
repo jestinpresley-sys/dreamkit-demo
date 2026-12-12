@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night Library · DreamKit demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1b2150;--ink2:rgba(27,33,80,.62);--line:rgba(27,33,80,.12);--violet:#6d4fe0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;background:#fbf6f1}
+body{min-height:100vh;background:
+  radial-gradient(560px 560px at -6% -4%,rgba(191,233,236,.75),rgba(191,233,236,0) 70%),
+  radial-gradient(620px 620px at 106% 22%,rgba(217,200,240,.7),rgba(217,200,240,0) 70%),
+  radial-gradient(520px 520px at 8% 78%,rgba(246,201,220,.55),rgba(246,201,220,0) 70%),#fbf6f1;background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header{padding:44px 0 8px;text-align:center}
+.kicker{font:600 11px/1 Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--violet)}
+h1{font:700 clamp(36px,8vw,56px)/1.05 "Playfair Display",serif;margin:12px 0 10px;letter-spacing:-.01em}
+.lede{font:italic 400 17px/1.5 Lora,serif;color:var(--ink2);max-width:34ch;margin:0 auto}
+.demo{display:inline-flex;gap:8px;align-items:center;margin-top:16px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.55);font:500 12px/1.2 Inter,sans-serif;color:var(--ink2)}
+.demo b{color:var(--ink);font-weight:600}
+nav{position:sticky;top:0;z-index:5;margin-top:22px;background:rgba(251,246,241,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 20px;max-width:980px;margin:0 auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.6);font:500 14px/1 Inter,sans-serif;display:flex;align-items:center;gap:7px}
+.tab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--g)}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab .soon{font-size:11px;opacity:.6}
+main{padding:24px 0 70px}
+.shelf h2{font:700 26px/1.2 "Playfair Display",serif;margin:0 0 4px}
+.shelf .sub{color:var(--ink2);font-size:14px;margin:0 0 18px}
+.book{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.62);box-shadow:0 10px 30px rgba(27,33,80,.06);margin-bottom:14px}
+.book img{width:96px;height:146px;object-fit:cover;border-radius:6px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.book h3{font:700 21px/1.2 "Playfair Display",serif;margin:2px 0 2px}
+.book .by{color:var(--ink2);font-size:13px;margin:0 0 8px}
+.sample{display:inline-block;font:600 10px/1 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:6px;background:rgba(109,79,224,.1);color:var(--violet);margin-right:2px}
+.book .blurb{font:400 14.5px/1.5 Lora,serif;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{font:500 11.5px/1 Inter,sans-serif;padding:6px 9px;border-radius:999px;background:color-mix(in srgb,var(--g) 14%,#fff);color:color-mix(in srgb,var(--g) 70%,#1b2150);border:1px solid color-mix(in srgb,var(--g) 30%,transparent)}
+.chip::before{content:"✦ "}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:40px;padding:0 16px;border-radius:12px;display:inline-flex;align-items:center;gap:8px;font:600 13.5px/1 Inter,sans-serif}
+.btn.primary{background:linear-gradient(135deg,#5b46d8,#8b5cf6);color:#fff;box-shadow:0 6px 18px rgba(109,79,224,.3)}
+.btn.ghost{border:1px solid var(--line);background:rgba(255,255,255,.7)}
+.upcoming{margin-top:20px;padding:16px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--g) 50%,var(--line));background:rgba(255,255,255,.35)}
+.upcoming h4{margin:0 0 6px;font:600 14px/1.3 Inter,sans-serif}
+.upcoming p{margin:0 0 10px;color:var(--ink2);font-size:13.5px}
+.chip.wait{opacity:.6}
+.chip.wait::before{content:"○ "}
+footer{text-align:center;color:var(--ink2);font-size:12.5px;padding:0 20px 34px}
+footer a{text-decoration:underline}
+@media(max-width:480px){.book{grid-template-columns:78px 1fr;gap:12px;padding:14px}.book img{width:78px;height:118px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="kicker">Dreamcapcha · Night Library</div>
+  <h1>Stories that come alive</h1>
+  <p class="lede">Stories from the library, and a few written for the demo, with DreamKit effects placed at the moments that matter.</p>
+  <div class="demo"><b>DreamKit demo</b> · Built by Presley Designs</div>
+</header>
+<nav aria-label="Genres"><div class="tabs" role="tablist" id="tabs"></div></nav>
+<main class="wrap" id="main"></main>
+<footer>Tap the speaker in the reader to hear each effect's sound. · <a href="write.html">Writer's effect tool</a></footer>
+
+<script src="dreamkit/engine.js"></script>
+<script src="dreamkit/effects/slash.js"></script>
+<script src="dreamkit/effects/eyes.js"></script>
+<script src="dreamkit/effects/bleed.js"></script>
+<script src="dreamkit/effects/claws.js"></script>
+<script src="dreamkit/effects/handprint.js"></script>
+<script src="dreamkit/effects/lightsout.js"></script>
+<script src="dreamkit/effects/possessed.js"></script>
+<script src="dreamkit/effects/petals.js"></script>
+<script src="dreamkit/effects/kiss.js"></script>
+<script src="dreamkit/effects/rain.js"></script>
+<script src="dreamkit/effects/letterfold.js"></script>
+<script src="dreamkit/effects/gold.js"></script>
+<script src="dreamkit/effects/tears.js"></script>
+<script src="dreamkit/effects/dragonfire.js"></script>
+<script src="dreamkit/effects/spell.js"></script>
+<script src="dreamkit/effects/map.js"></script>
+<script src="dreamkit/effects/portal.js"></script>
+<script src="dreamkit/effects/frost.js"></script>
+<script src="dreamkit/effects/glitch.js"></script>
+<script src="dreamkit/effects/hologram.js"></script>
+<script src="dreamkit/effects/warp.js"></script>
+<script src="dreamkit/effects/alert.js"></script>
+<script src="dreamkit/effects/decrypt.js"></script>
+<script src="dreamkit/effects/redacted.js"></script>
+<script src="dreamkit/effects/clue.js"></script>
+<script src="dreamkit/effects/buzz.js"></script>
+<script src="dreamkit/effects/bullets.js"></script>
+<script src="dreamkit/effects/typewriter.js"></script>
+<script src="dreamkit/effects/shatter.js"></script>
+<script src="dreamkit/effects/explosion.js"></script>
+<script src="dreamkit/effects/impact.js"></script>
+<script src="dreamkit/effects/crash.js"></script>
+<script src="dreamkit/effects/water.js"></script>
+<script src="dreamkit/effects/memory.js"></script>
+<script src="dreamkit/effects/crumple.js"></script>
+<script src="dreamkit/effects/photo.js"></script>
+<script src="dreamkit/effects/scratch.js"></script>
+<script src="dreamkit/effects/spit.js"></script>
+<script src="dreamkit/effects/pratfall.js"></script>
+<script src="dreamkit/effects/stamp.js"></script>
+<script src="dreamkit/effects/heartbeat.js"></script>
+<script src="dreamkit/effects/shake.js"></script>
+<script src="dreamkit/effects/weather.js"></script>
+<script src="dreamkit/effects/chapter.js"></script>
+<script src="dreamkit/effects/choice.js"></script>
+<script src="stories/index.js"></script>
+<script src="stories/among-the-dead.js"></script>
+<script src="stories/tenant-upstairs.js"></script>
+<script src="stories/hollow-pines.js"></script>
+<script src="stories/marginalia.js"></script>
+<script src="stories/letters-to-juniper.js"></script>
+<script src="stories/hartley-station.js"></script>
+<script src="stories/marlow-point.js"></script>
+<script src="stories/ember-crown.js"></script>
+<script src="stories/cartographers-daughter.js"></script>
+<script src="stories/thornfield-pass.js"></script>
+<script src="stories/relay-nine.js"></script>
+<script src="stories/kestrel-run.js"></script>
+<script src="stories/ghost-in-the-hull.js"></script>
+<script src="stories/heron-statement.js"></script>
+<script src="stories/nine-seventeen.js"></script>
+<script src="stories/hall-light.js"></script>
+<script src="stories/level-b2.js"></script>
+<script src="stories/route-nine.js"></script>
+<script src="stories/the-orchard.js"></script>
+<script src="stories/third-draft.js"></script>
+<script src="stories/the-toast.js"></script>
+<script src="stories/maple-court.js"></script>
+<script src="stories/holloway-house.js"></script>
+<script src="stories/the-old-road.js"></script>
+<script src="stories/the-wood.js"></script>
+<script>
+{
+const tabs = document.getElementById('tabs'), main = document.getElementById('main');
+const nameOf = Object.fromEntries(DK.list().map(d => [d.name, d.label]));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function show(g) {
+  [...tabs.children].forEach(t => t.setAttribute('aria-selected', String(t.dataset.g === g.name)));
+  const stories = DK_STORIES.filter(s => s.genre === g.name);
+  const done = new Set(stories.flatMap(s => s.effects.map(e => nameOf[e.effect] || e.effect)));
+  const waiting = g.effects.filter(e => !done.has(e));
+  main.innerHTML = `<section class="shelf" style="--g:${g.color}">
+    <h2>${esc(g.name)}</h2>
+    <p class="sub">${stories.length ? `${done.size} of ${g.effects.length} effects ready to read` : 'Stories for this shelf are coming next'}</p>
+    ${stories.map(s => `<article class="book">
+      <img src="${esc(s.cover)}" alt="Cover of ${esc(s.title)}">
+      <div><h3>${esc(s.title)}</h3><p class="by">${s.sample ? '<span class="sample">Sample story</span> ' : 'From the Night Library · '}by ${esc(s.author)} · ${esc(s.chapter || '')}</p>
+        <p class="blurb">${esc(s.blurb || '')}</p>
+        <div class="chips">${s.effects.map(e => `<span class="chip">${esc(nameOf[e.effect] || e.effect)}</span>`).join('')}</div>
+        <div class="actions"><a class="btn primary" href="read.html?story=${encodeURIComponent(s.id)}">Read with effects →</a>
+          <a class="btn ghost" href="write.html?story=${encodeURIComponent(s.id)}">✦ Edit effects</a></div></div>
+    </article>`).join('')}
+    ${waiting.length ? `<div class="upcoming"><h4>${stories.length ? 'Still to place on this shelf' : 'Planned for this shelf'}</h4>
+      <p>${stories.length ? 'These need a story from the library with the right moment.' : 'A story per effect, picked from the library.'}</p>
+      <div class="chips">${waiting.map(e => `<span class="chip wait">${esc(e)}</span>`).join('')}</div></div>` : ''}
+  </section>`;
+}
+DK_GENRES.forEach((g, i) => {
+  const has = DK_STORIES.some(s => s.genre === g.name);
+  const b = document.createElement('button');
+  b.className = 'tab'; b.setAttribute('role', 'tab'); b.dataset.g = g.name; b.style.setProperty('--g', g.color);
+  b.innerHTML = esc(g.name) + (has ? '' : ' <span class="soon">soon</span>');
+  b.onclick = () => show(g);
+  tabs.appendChild(b);
+});
+show(DK_GENRES[0]);
+}
+</script>
+</body>
+</html>

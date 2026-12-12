@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" width="300" height="456">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0f14"/><stop offset="1" stop-color="#242a36"/></linearGradient>
+<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>
+<rect width="300" height="456" fill="url(#g)"/><rect x="105" y="110" width="90" height="170" rx="14" fill="#0b0c10" stroke="#555c6a" stroke-width="3"/><rect x="114" y="128" width="72" height="130" rx="4" fill="#cfd8e8" opacity=".9"/><rect x="120" y="140" width="60" height="18" rx="5" fill="#fff"/><rect x="120" y="164" width="50" height="18" rx="5" fill="#fff"/><circle cx="75" cy="320" r="5" fill="#000" stroke="#ffd27a"/><circle cx="220" cy="300" r="5" fill="#000" stroke="#ffd27a"/><rect width="300" height="456" fill="url(#v)"/>
+<text x="150" y="372" text-anchor="middle" font-family="Georgia,serif" font-size="27" fill="#eef6ff" letter-spacing="1">Hall Light</text>
+<text x="150" y="404" text-anchor="middle" font-family="monospace" font-size="11" fill="#9fd6f0" letter-spacing="3">A JUNE HARLOW STORY</text></svg>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reader · Night Library · DreamKit demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header class="bar top">
+  <a class="home" href="index.html" aria-label="Back to Night Library"><svg class="i" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+  <span class="cover" id="cover" aria-hidden="true"></span>
+  <span class="title" id="title"></span>
+  <button class="mode" id="darkBtn" aria-label="Dark mode" aria-pressed="false"><svg class="i sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="switch"></span></button>
+  <button class="contents" id="contentsBtn" aria-label="Contents"><svg class="i sm" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span>CONTENTS</span></button>
+</header>
+<div class="progress"><i id="prog"></i></div>
+<div class="draftbar" id="draftbar" hidden><span>Preview of your draft</span><a id="backToEditor" href="write.html">Back to editor</a></div>
+
+<div id="scroller">
+  <article id="article"></article>
+</div>
+
+<div id="chip" role="status"><span><b>●</b> <span id="chipLabel">DreamKit</span></span><button id="replay" type="button">Replay</button></div>
+<div id="toast" role="status"></div>
+
+<footer class="bar bottom">
+  <button class="circ" disabled aria-label="Previous page"><svg class="i" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+  <button class="circ" id="nextBtn" aria-label="Next page"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <span class="pg" id="pg">PAGE 1</span>
+  <button class="circ" id="soundBtn" aria-label="Sound" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+  <button class="circ" id="brightBtn" aria-label="Brightness"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</footer>
+
+<script src="dreamkit/engine.js"></script>
+<script src="dreamkit/effects/slash.js"></script>
+<script src="dreamkit/effects/eyes.js"></script>
+<script src="dreamkit/effects/bleed.js"></script>
+<script src="dreamkit/effects/claws.js"></script>
+<script src="dreamkit/effects/handprint.js"></script>
+<script src="dreamkit/effects/lightsout.js"></script>
+<script src="dreamkit/effects/possessed.js"></script>
+<script src="dreamkit/effects/petals.js"></script>
+<script src="dreamkit/effects/kiss.js"></script>
+<script src="dreamkit/effects/rain.js"></script>
+<script src="dreamkit/effects/letterfold.js"></script>
+<script src="dreamkit/effects/gold.js"></script>
+<script src="dreamkit/effects/tears.js"></script>
+<script src="dreamkit/effects/dragonfire.js"></script>
+<script src="dreamkit/effects/spell.js"></script>
+<script src="dreamkit/effects/map.js"></script>
+<script src="dreamkit/effects/portal.js"></script>
+<script src="dreamkit/effects/frost.js"></script>
+<script src="dreamkit/effects/glitch.js"></script>
+<script src="dreamkit/effects/hologram.js"></script>
+<script src="dreamkit/effects/warp.js"></script>
+<script src="dreamkit/effects/alert.js"></script>
+<script src="dreamkit/effects/decrypt.js"></script>
+<script src="dreamkit/effects/redacted.js"></script>
+<script src="dreamkit/effects/clue.js"></script>
+<script src="dreamkit/effects/buzz.js"></script>
+<script src="dreamkit/effects/bullets.js"></script>
+<script src="dreamkit/effects/typewriter.js"></script>
+<script src="dreamkit/effects/shatter.js"></script>
+<script src="dreamkit/effects/explosion.js"></script>
+<script src="dreamkit/effects/impact.js"></script>
+<script src="dreamkit/effects/crash.js"></script>
+<script src="dreamkit/effects/water.js"></script>
+<script src="dreamkit/effects/memory.js"></script>
+<script src="dreamkit/effects/crumple.js"></script>
+<script src="dreamkit/effects/photo.js"></script>
+<script src="dreamkit/effects/scratch.js"></script>
+<script src="dreamkit/effects/spit.js"></script>
+<script src="dreamkit/effects/pratfall.js"></script>
+<script src="dreamkit/effects/stamp.js"></script>
+<script src="dreamkit/effects/heartbeat.js"></script>
+<script src="dreamkit/effects/shake.js"></script>
+<script src="dreamkit/effects/weather.js"></script>
+<script src="dreamkit/effects/chapter.js"></script>
+<script src="dreamkit/effects/choice.js"></script>
+<script src="stories/index.js"></script>
+<script src="stories/among-the-dead.js"></script>
+<script src="stories/tenant-upstairs.js"></script>
+<script src="stories/hollow-pines.js"></script>
+<script src="stories/marginalia.js"></script>
+<script src="stories/letters-to-juniper.js"></script>
+<script src="stories/hartley-station.js"></script>
+<script src="stories/marlow-point.js"></script>
+<script src="stories/ember-crown.js"></script>
+<script src="stories/cartographers-daughter.js"></script>
+<script src="stories/thornfield-pass.js"></script>
+<script src="stories/relay-nine.js"></script>
+<script src="stories/kestrel-run.js"></script>
+<script src="stories/ghost-in-the-hull.js"></script>
+<script src="stories/heron-statement.js"></script>
+<script src="stories/nine-seventeen.js"></script>
+<script src="stories/hall-light.js"></script>
+<script src="stories/level-b2.js"></script>
+<script src="stories/route-nine.js"></script>
+<script src="stories/the-orchard.js"></script>
+<script src="stories/third-draft.js"></script>
+<script src="stories/the-toast.js"></script>
+<script src="stories/maple-court.js"></script>
+<script src="stories/holloway-house.js"></script>
+<script src="stories/the-old-road.js"></script>
+<script src="stories/the-wood.js"></script>
+<script>
+{
+const q = new URLSearchParams(location.search);
+const story = DK_STORIES.find(s => s.id === q.get('story')) || DK_STORIES[0];
+let effects = story.effects;
+if (q.get('draft')) {
+  // the writer's tool passes the draft in the address; saved drafts are the fallback
+  try { const e = JSON.parse(q.get('e') || 'null'); if (Array.isArray(e)) effects = e; } catch (e) { }
+  if (!q.get('e')) try { const d = JSON.parse(localStorage.getItem('dk-draft-' + story.id)); if (d && Array.isArray(d.effects)) effects = d.effects; } catch (e) { }
+  document.getElementById('draftbar').hidden = false;
+  document.getElementById('backToEditor').href = 'write.html?story=' + encodeURIComponent(story.id);
+}
+document.title = story.title + ' · Night Library · DreamKit demo';
+document.getElementById('title').textContent = story.title;
+document.getElementById('cover').style.backgroundImage = `url("${story.cover}")`;
+document.getElementById('pg').textContent = story.pageLabel || 'PAGE 1';
+const article = document.getElementById('article');
+story.paragraphs.forEach(t => {
+  // a paragraph is plain text, or { html } for a block an effect needs (a file, encrypted lines…)
+  if (typeof t === 'string') { const p = document.createElement('p'); p.textContent = t; article.appendChild(p); }
+  else article.insertAdjacentHTML('beforeend', t.html);
+});
+
+const scroller = document.getElementById('scroller'), prog = document.getElementById('prog');
+scroller.addEventListener('scroll', () => { const p = scroller.scrollTop / Math.max(1, scroller.scrollHeight - scroller.clientHeight); prog.style.width = (4 + p * 96).toFixed(1) + '%'; }, { passive: true });
+
+DK.mount({ scroller, article, effects, ui: { chip: document.getElementById('chip'), chipLabel: document.getElementById('chipLabel'), replay: document.getElementById('replay') } });
+
+// opened from the writer's tool with #fx=N: glide to that effect's line so it plays
+const fx = /fx=(\d+)/.exec(location.hash);
+if (fx) {
+  const m = article.querySelector(`.dk-marker[data-effect][data-n="${fx[1]}"]`);
+  if (m) {
+    const y = m.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    scroller.scrollTop = Math.max(0, y - innerHeight * .95);
+    setTimeout(() => DK.smoothTo(Math.max(0, y - innerHeight * .45), 1200), 600);
+  }
+}
+
+const toastEl = document.getElementById('toast');
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('on'), 1800); }
+const soundBtn = document.getElementById('soundBtn');
+soundBtn.addEventListener('click', async () => {
+  const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+  try { await DK.setSound(on); soundBtn.setAttribute('aria-pressed', String(on)); toast(on ? 'Soundscape on' : 'Soundscape off'); } catch (e) { toast('Sound unavailable on this device'); }
+});
+const darkBtn = document.getElementById('darkBtn');
+darkBtn.addEventListener('click', () => { const on = document.body.classList.toggle('dark'); darkBtn.setAttribute('aria-pressed', String(on)); });
+document.getElementById('nextBtn').addEventListener('click', () => toast('This demo shows page 1 only'));
+document.getElementById('brightBtn').addEventListener('click', () => toast('Bedtime mode'));
+document.getElementById('contentsBtn').addEventListener('click', () => toast(story.chapter || 'Chapter 1'));
+}
+</script>
+</body>
+</html>

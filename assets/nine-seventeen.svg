@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 456" width="300" height="456">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1e14"/><stop offset="1" stop-color="#5a3f26"/></linearGradient>
+<radialGradient id="v" cx="50%" cy="45%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient></defs>
+<rect width="300" height="456" fill="url(#g)"/><circle cx="150" cy="185" r="78" fill="#efe3c8" stroke="#2a1e14" stroke-width="6"/><line x1="150" y1="185" x2="150" y2="125" stroke="#2a1e14" stroke-width="5"/><line x1="150" y1="185" x2="118" y2="205" stroke="#2a1e14" stroke-width="4"/><path d="M80 270 C120 300, 180 240, 220 290" fill="none" stroke="#c4262e" stroke-width="3"/><rect width="300" height="456" fill="url(#v)"/>
+<text x="150" y="372" text-anchor="middle" font-family="Georgia,serif" font-size="27" fill="#eef6ff" letter-spacing="1">Nine Seventeen</text>
+<text x="150" y="404" text-anchor="middle" font-family="monospace" font-size="11" fill="#9fd6f0" letter-spacing="3">A HOLLOWAY MYSTERY</text></svg>
