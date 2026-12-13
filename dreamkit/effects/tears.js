@@ -72,6 +72,8 @@ DK.register('tears', {
     }
     function stop() { live = false; timers.forEach(clearTimeout); timers = []; if (dim) { dim.remove(); dim = null; } if (fall) { fall.remove(); fall = null; } }
     return {
+      // unmount: the words that caught the tears go back to plain text
+      destroy() { unwrap(); },
       play() {
         return new Promise(res => {
           finish = res; const my = ++run; live = true;

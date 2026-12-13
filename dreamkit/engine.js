@@ -6,7 +6,9 @@
    - Replay chip, sound on/off, reduced motion, watchdog-safe frame loop helpers
    Effects register with DK.register(name, { label, genre, create(ctx) -> instance }).
    An instance has play() -> Promise (resolves when the page is back to normal),
-   reset(), and optionally release(). */
+   reset(), and optionally release() and destroy().
+   DK.mount() attaches the engine to a page; DK.unmount() takes it off again and puts the page back
+   (for single-page apps that change chapters without reloading). mount() unmounts first if needed. */
 window.DK_STORIES = window.DK_STORIES || [];
 window.DK = (() => {
   const defs = {};
@@ -14,6 +16,7 @@ window.DK = (() => {
   let audio = null, soundOn = false;
   let scroller = null, article = null, ui = {};
   let busy = null, queue = [], instances = [];
+  let session = null; // what the current mount added: observer, listeners, timers, the page as it was
 
   function register(name, def) { defs[name] = def; }
   function list() { return Object.entries(defs).map(([name, d]) => ({ name, label: d.label, genre: d.genre, blurb: d.blurb, options: d.options || [] })); }
@@ -66,8 +69,16 @@ window.DK = (() => {
   }
 
   function mount(opts) {
+    if (session) unmount();
     scroller = opts.scroller; article = opts.article; ui = opts.ui || {};
-    const io = new IntersectionObserver(es => {
+    const me = session = {
+      timers: [],
+      kids: new Set(scroller.childNodes),          // anything an effect later adds to the page gets cleared
+      scrollerClass: scroller.className, scrollerStyle: scroller.style.cssText,
+      articleClass: article.className
+    };
+    const io = me.io = new IntersectionObserver(es => {
+      if (session !== me) return;
       for (const e of es) {
         if (!e.isIntersecting) continue;
         const inst = e.target._dkStart || null, end = e.target._dkEnd || null;
@@ -97,20 +108,46 @@ window.DK = (() => {
       });
       document.querySelectorAll('.dk-marker[data-effect-end]').forEach(m => { const inst = m._dkEnd, r = m.getBoundingClientRect(); if (inst && inst.release && r.top < innerHeight && r.bottom > 0) inst.release(); });
     };
-    scroller.addEventListener('scroll', () => { clearTimeout(atBottom.t); atBottom.t = setTimeout(atBottom, 250); }, { passive: true });
-    setTimeout(atBottom, 600);
-    if (ui.replay) ui.replay.addEventListener('click', () => { const i = ui.chip && ui.chip._inst; if (i) replay(i); });
+    me.onScroll = () => { clearTimeout(atBottom.t); atBottom.t = setTimeout(atBottom, 250); me.timers.push(atBottom.t); };
+    scroller.addEventListener('scroll', me.onScroll, { passive: true });
+    me.timers.push(setTimeout(atBottom, 600));
+    me.onReplay = () => { const i = ui.chip && ui.chip._inst; if (i) replay(i); };
+    if (ui.replay) ui.replay.addEventListener('click', me.onReplay);
     return instances;
   }
 
+  // takes the engine off the page: stops any effect, removes markers, layers and listeners,
+  // and leaves the page as it was before mount()
+  function unmount() {
+    const me = session;
+    if (!me) return;
+    session = null;
+    // reset() stops an effect; destroy(), where an effect has one, also undoes what it set up in the text at mount
+    instances.forEach(i => { i._run = (i._run || 0) + 1; try { i.reset(); if (i.destroy) i.destroy(); } catch (e) { console.error(e); } i.state = 'gone'; });
+    instances = []; busy = null; queue = [];
+    me.io.disconnect();
+    me.timers.forEach(clearTimeout); clearTimeout(chipTimer); smoothRun++;
+    scroller.removeEventListener('scroll', me.onScroll);
+    if (ui.replay) ui.replay.removeEventListener('click', me.onReplay);
+    if (ui.chip) { ui.chip._inst = null; ui.chip.classList.remove('on'); }
+    // effect layers on the body, then anything left inside the page
+    document.querySelectorAll('.dkx, .dkx-sheet, .dk-area').forEach(el => el.remove());
+    [...scroller.childNodes].forEach(n => { if (!me.kids.has(n)) n.remove(); });
+    article.querySelectorAll('.dk-marker, .dk-scar').forEach(m => { const p = m.parentNode; m.remove(); p && p.normalize(); });
+    scroller.getAnimations && scroller.getAnimations().forEach(a => a.cancel());
+    scroller.className = me.scrollerClass; scroller.style.cssText = me.scrollerStyle;
+    article.className = me.articleClass;
+    scroller = null; article = null; ui = {};
+  }
+
   async function fire(inst) {
-    if (inst.state !== 'idle') return;
+    if (inst.state !== 'idle' || !session) return;
     if (busy && busy !== inst) { if (!queue.includes(inst)) queue.push(inst); return; }
     busy = inst; inst.state = 'playing';
     const run = inst._run = (inst._run || 0) + 1;
     hideChip();
     try { await inst.play(); } catch (e) { console.error(e); }
-    if (inst._run !== run) return; // replayed or reset while playing
+    if (inst._run !== run || inst.state === 'gone') return; // replayed, reset or unmounted while playing
     if (inst.state === 'playing') { inst.state = 'done'; showChip(inst); }
     busy = null;
     const next = queue.shift(); if (next) fire(next);
@@ -121,13 +158,15 @@ window.DK = (() => {
     instances.forEach(i => { if (i.state === 'playing' || i === inst) { try { i.reset(); } catch (e) { } i.state = 'idle'; i._run = (i._run || 0) + 1; } });
     busy = null; queue = [];
     const target = inst.marker.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - innerHeight * .45;
-    smoothTo(Math.max(0, target), reduce ? 1 : 700, () => setTimeout(() => fire(inst), 200));
+    const me = session;
+    smoothTo(Math.max(0, target), reduce ? 1 : 700, () => me && me.timers.push(setTimeout(() => fire(inst), 200)));
   }
   function resetAll() { instances.forEach(i => { try { i.reset(); } catch (e) { } i.state = 'idle'; i._run = (i._run || 0) + 1; }); busy = null; queue = []; hideChip(); }
 
+  let smoothRun = 0;
   function smoothTo(y, ms, done) {
-    const s = scroller.scrollTop, d = y - s, t = performance.now();
-    const step = n => { const p = Math.min(1, Math.max(0, (n - t) / ms)), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; scroller.scrollTop = s + d * e; if (p < 1) requestAnimationFrame(step); else done && done(); };
+    const s = scroller.scrollTop, d = y - s, t = performance.now(), my = ++smoothRun;
+    const step = n => { if (my !== smoothRun || !scroller) return; const p = Math.min(1, Math.max(0, (n - t) / ms)), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; scroller.scrollTop = s + d * e; if (p < 1) requestAnimationFrame(step); else done && done(); };
     requestAnimationFrame(step);
   }
 
@@ -226,9 +265,9 @@ window.DK = (() => {
   function style(id, text) { if (css.has(id)) return; css.add(id); const s = document.createElement('style'); s.textContent = text; document.head.appendChild(s); }
 
   const api = {
-    register, list, mount, fire, replay, resetAll, loop, style, smoothTo, setSound, area, shake, snapshot, fadeOut, font, port,
+    register, list, mount, unmount, fire, replay, resetAll, loop, style, smoothTo, setSound, area, shake, snapshot, fadeOut, font, port,
     get audio() { return soundOn ? audio : null; }, noise,
-    get scroller() { return scroller; }, get article() { return article; },
+    get scroller() { return scroller; }, get article() { return article; }, get mounted() { return !!session; },
     reduce
   };
   return api;

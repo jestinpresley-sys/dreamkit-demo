@@ -106,6 +106,8 @@ DK.register('gold', {
     }
     const onScroll = () => { if (phase !== 'building') return; applyLight(); if (p >= 1 && performance.now() - firedAt > 4000) finale(); };
     return {
+      // unmount: the gilded words go back to plain text
+      destroy() { unwrapGild(); },
       play() {
         return new Promise(res => {
           finish = res; run++; phase = 'building'; firedAt = performance.now(); p = 0;

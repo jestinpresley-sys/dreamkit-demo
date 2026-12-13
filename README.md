@@ -20,6 +20,31 @@ python3 -m http.server 8000
 
 To host it on GitHub Pages, turn on Pages for this repo and point it at the main branch's root folder.
 
+## Using the engine in an app
+
+```js
+DK.mount({
+  scroller: scrollEl,          // the element that scrolls
+  article:  textEl,            // the element holding the chapter text
+  effects:  [{ effect: 'slash', after: 'impossible speed.' }],
+});
+
+DK.unmount();                  // stops any effect and puts the page back as it was
+```
+
+`DK.unmount()` stops whatever is playing, clears the queue, disconnects the scroll watcher and listeners, removes the markers and every layer an effect added (in the page and on the body), and restores the scroll element's classes and inline styles. Calling `DK.mount()` again unmounts the previous chapter first. `DK.mounted` tells you whether it's attached.
+
+In React or Next.js, mount it in an effect and return the unmount, so changing chapters or leaving the reader cleans up:
+
+```jsx
+useEffect(() => {
+  DK.mount({ scroller: scrollRef.current, article: textRef.current, effects: page.fxEffect || [] });
+  return () => DK.unmount();
+}, [page.id]);
+```
+
+Effects that change the story text when they're set up (for example Gold wrapping its words) have a `destroy()` step that the engine calls on unmount.
+
 ## Notes
 
 - Clue highlight, Impact frame, Typewriter, Record scratch, Text pratfall and Reader choice need a word or block marked in the story text (see their stories in `stories/`). For now the writer's tool can't add those marks.
