@@ -63,7 +63,7 @@ DK.register('petals', {
       [S, blush].forEach(el => { if (el) { el.style.webkitMaskImage = m; el.style.maskImage = m; } });
     }
     function opaque(on) { // give the page its own background so the scene can show through the gaps
-      const S = dk.scroller, bs = getComputedStyle(document.body);
+      const S = dk.scroller, bs = (dk.pageBg ? dk.pageBg() : getComputedStyle(document.body));
       S.style.backgroundImage = on ? bs.backgroundImage : ''; S.style.backgroundColor = on ? bs.backgroundColor : '';
     }
     function cleanup() {
@@ -77,9 +77,9 @@ DK.register('petals', {
       play() {
         return new Promise(res => {
           finish = res; const my = ++run;
-          document.body.insertAdjacentHTML('beforeend', scene()); under = document.body.lastElementChild;
+          dk.layers.insertAdjacentHTML('beforeend', scene()); under = dk.layers.lastElementChild;
           blush = dk.area('dk-pet-blush');
-          canvas = document.createElement('canvas'); canvas.className = 'dk-pet-canvas'; document.body.appendChild(canvas);
+          canvas = document.createElement('canvas'); canvas.className = 'dk-pet-canvas'; dk.layers.appendChild(canvas);
           const dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           lit = marker.closest('p'); if (lit) lit.classList.add('dk-pet-lit');
           const finishUp = async () => {

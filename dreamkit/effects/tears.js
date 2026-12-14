@@ -79,7 +79,7 @@ DK.register('tears', {
           finish = res; const my = ++run; live = true;
           if (!targets.length) wrapTargets();
           dim = dk.area('dk-tears-dim');
-          fall = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); fall.setAttribute('class', 'dk-fall'); document.body.appendChild(fall);
+          fall = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); fall.setAttribute('class', 'dk-fall'); dk.layers.appendChild(fall);
           const done = async hold => { await new Promise(r => later(r, hold)); if (my !== run) return; await dk.fadeOut([dim], 1500); if (my !== run) return; stop(); const f = finish; finish = null; f && f(); };
           if (dk.reduce) { targets.forEach(w => { w.style.filter = 'blur(1.2px)'; w.style.color = 'rgba(40,52,72,.8)'; }); return done(2500); }
           melody();

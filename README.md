@@ -32,6 +32,13 @@ DK.mount({
 DK.unmount();                  // stops any effect and puts the page back as it was
 ```
 
+Other `DK.mount()` options:
+- `readingPace` (ms per word): if a page opens with an effect's line already on screen, wait about as long as it takes to read up to it. For page-by-page readers, ~240.
+- `layers`: the element effect layers go in (default `document.body`). Use the app's stacking wrapper so effects sit above the text and under your own bars.
+- `ui`: `{ chip, chipLabel, replay }` elements for the Replay chip.
+
+`DK.load(['slash', 'eyes'])` loads only the effect files a page needs. `DK.busy` is true while an effect plays, and the window gets a `dreamkit:busy` event each time that changes.
+
 `DK.unmount()` stops whatever is playing, clears the queue, disconnects the scroll watcher and listeners, removes the markers and every layer an effect added (in the page and on the body), and restores the scroll element's classes and inline styles. Calling `DK.mount()` again unmounts the previous chapter first. `DK.mounted` tells you whether it's attached.
 
 In React or Next.js, mount it in an effect and return the unmount, so changing chapters or leaving the reader cleans up:

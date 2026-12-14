@@ -40,6 +40,13 @@ DK.register('gold', {
     const docY = el => el.getBoundingClientRect().top + dk.scroller.scrollTop;
     const finaleEl = () => endMarker || gild || marker;
     function progress() { const end = docY(finaleEl()) - innerHeight * .6; if (end <= startY + 1) return 1; return Math.max(0, Math.min(1, (dk.scroller.scrollTop - startY) / (end - startY))); }
+    // the text warms toward gold from whatever colour it already is: darker amber on light pages,
+    // pale gold on dark ones
+    let base = null, warmTo = null;
+    function textColors() {
+      const m = (getComputedStyle(dk.article).color.match(/\d+(\.\d+)?/g) || [27, 33, 80]).slice(0, 3).map(Number);
+      base = m; warmTo = (m[0] * .299 + m[1] * .587 + m[2] * .114) > 140 ? [246, 214, 150] : [92, 58, 22];
+    }
     function applyLight() {
       if (!A) return;
       p = phase === 'finale' ? 1 : Math.max(p, progress());
@@ -47,7 +54,8 @@ DK.register('gold', {
       warm.style.opacity = (e * .9).toFixed(3);
       rays.style.opacity = Math.max(0, (e - .15) / .85).toFixed(3);
       if (phase !== 'finale') glow.style.opacity = (Math.max(0, (e - .5) / .5) * .45).toFixed(3);
-      dk.article.style.color = `rgb(${mix([27, 33, 80], [92, 58, 22], e).join(',')})`;
+      if (!base) textColors();
+      dk.article.style.color = `rgb(${mix(base, warmTo, e).join(',')})`;
       if (padNode) try { padNode.g.gain.setTargetAtTime(.01 + e * .08, padNode.a.currentTime, .5); } catch (x) { }
     }
     function step(now) {
@@ -92,7 +100,7 @@ DK.register('gold', {
       later(async () => {
         if (my !== run) return;
         stopPad(2.5);
-        anims.push(dk.article.animate([{ color: dk.article.style.color }, { color: 'rgb(27,33,80)' }], { duration: 2500 }));
+        anims.push(dk.article.animate([{ color: dk.article.style.color }, { color: `rgb(${(base || [27, 33, 80]).join(',')})` }], { duration: 2500 }));
         await dk.fadeOut([A], 2500); if (my !== run) return;
         dk.article.style.color = ''; cleanup(true); phase = 'idle'; const f = finish; finish = null; f && f();
       }, tEnd + 4800);
@@ -103,6 +111,7 @@ DK.register('gold', {
       dk.scroller.removeEventListener('scroll', onScroll);
       if (A) { A.remove(); A = null; } flecks = [];
       if (!keepGold) { unwrapGild(); dk.article.style.color = ''; }
+      base = null;
     }
     const onScroll = () => { if (phase !== 'building') return; applyLight(); if (p >= 1 && performance.now() - firedAt > 4000) finale(); };
     return {
@@ -125,7 +134,12 @@ DK.register('gold', {
           later(() => { if (phase !== 'building') return; if (progress() >= 1) { const s0 = performance.now(), from = p; const ramp = () => { if (phase !== 'building') return; p = Math.min(1, from + (1 - from) * (performance.now() - s0) / 2500); applyLight(); if (p < 1) requestAnimationFrame(ramp); else finale(); }; ramp(); } }, 2000);
         });
       },
-      release() { if (phase === 'building' && performance.now() - firedAt > 4000) finale(); },
+      // the end line reached: finish now, or once the light has had 4 s to build
+      release() {
+        if (phase !== 'building') return;
+        const wait = 4000 - (performance.now() - firedAt);
+        if (wait > 0) later(() => { if (phase === 'building') finale(); }, wait); else finale();
+      },
       reset() { run++; cleanup(false); phase = 'idle'; const f = finish; finish = null; f && f(); }
     };
   }

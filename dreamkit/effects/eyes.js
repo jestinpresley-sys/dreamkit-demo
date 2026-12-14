@@ -50,11 +50,11 @@ DK.register('eyes', {
       for (let i = 0; i < 12; i++) spots.push([r() < .5 ? W * (.02 + r() * .13) : W * (.85 + r() * .13), top + span * (.03 + r() * .94), 6 + r() * 9]);
       for (let i = 0; i < 10; i++) spots.push([W * (.1 + r() * .8), r() < .5 ? top + span * (.01 + r() * .1) : top + span * (.86 + r() * .13), 6 + r() * 8]);
       const body = spots.map((p, i) => eyePair(i, p[0], p[1], p[2], i === 0 ? 0 : i < 7 ? (i % 2 ? 0 : 2) : Math.floor(r() * 3), i === 0 ? 0 : (r() - .5) * 16)).join('');
-      document.body.insertAdjacentHTML('beforeend', `<svg class="dk-eyes" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${KINDS.map((K, i) => `<radialGradient id="dkHalo${i}"><stop offset="0" stop-color="${K.glow}" stop-opacity=".42"/><stop offset=".5" stop-color="${K.glow}" stop-opacity=".1"/><stop offset="1" stop-color="${K.glow}" stop-opacity="0"/></radialGradient>`).join('')}
+      dk.layers.insertAdjacentHTML('beforeend', `<svg class="dk-eyes" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${KINDS.map((K, i) => `<radialGradient id="dkHalo${i}"><stop offset="0" stop-color="${K.glow}" stop-opacity=".42"/><stop offset=".5" stop-color="${K.glow}" stop-opacity=".1"/><stop offset="1" stop-color="${K.glow}" stop-opacity="0"/></radialGradient>`).join('')}
         <filter id="dkHaze" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>
         <g class="giant" opacity="0" filter="url(#dkHaze)" style="mix-blend-mode:screen">${eyePair('g', W / 2, top + span * .46, Math.min(W, span) * .15, 0, 0, 'giantpair')}</g>
         <g>${body}</g></svg>`);
-      svg = document.body.lastElementChild;
+      svg = dk.layers.lastElementChild;
       svg.querySelector('.giantpair').setAttribute('opacity', 1);
       eyes = [...svg.querySelectorAll('.pair')].map((g, i) => ({ g, x: spots[i][0], y: spots[i][1], a: spots[i][2], open: 0, opening: false, lids: [...g.querySelectorAll('.lid')], pupils: [...g.querySelectorAll('.pupil')], nextBlink: 2 + r() * 4, phase: r() * 6 }));
       const gg = svg.querySelector('.giant');
@@ -151,7 +151,7 @@ DK.register('eyes', {
       play() {
         return new Promise(res => {
           finish = res; phase = 'playing'; firedAt = performance.now();
-          dim = document.createElement('div'); dim.className = 'dk-eyes-dim'; dim.style.background = POOL; document.body.appendChild(dim);
+          dim = document.createElement('div'); dim.className = 'dk-eyes-dim'; dim.style.background = POOL; dk.layers.appendChild(dim);
           build(innerWidth, innerHeight);
           gx = tx = innerWidth / 2; gy = ty = innerHeight * .42; t0 = last = performance.now(); lastScroll = dk.scroller.scrollTop;
           addEventListener('pointermove', onPointer); dk.scroller.addEventListener('scroll', onScroll, { passive: true });

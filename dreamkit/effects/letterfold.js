@@ -30,11 +30,11 @@ DK.register('letterfold', {
     const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
     function buildLetter(letter, W, H, top) {
-      const h = H / 3, strips = [], S = dk.scroller, bs = getComputedStyle(document.body);
+      const h = H / 3, strips = [], S = dk.scroller, bs = (dk.pageBg ? dk.pageBg() : getComputedStyle(document.body));
       [1, 2, 0].forEach(i => {
         const front = document.createElement('div'); front.className = 'face front';
         front.style.top = (i * h) + 'px'; front.style.height = (h + .5) + 'px';
-        const copy = S.cloneNode(true); copy.removeAttribute('id'); copy.className = 'sheet'; copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+        const copy = S.cloneNode(true); copy.removeAttribute('id'); copy.className = S.className + ' sheet'; copy.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
         copy.style.cssText = `position:absolute;left:0;width:100%;top:${-i * h - top}px;height:${innerHeight}px;overflow:hidden;background-image:${bs.backgroundImage};background-color:${bs.backgroundColor}`;
         front.appendChild(copy); front.insertAdjacentHTML('beforeend', '<div class="tone"></div>');
         const back = document.createElement('div'); back.className = 'face back';

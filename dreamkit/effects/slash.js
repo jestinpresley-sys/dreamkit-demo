@@ -85,14 +85,14 @@ DK.register('slash', {
 
     function layers() {
       const scene = (SCENES[spec.scene] || SCENES.dark)(spec.quote || '');
-      document.body.insertAdjacentHTML('beforeend', scene);
-      under = document.body.lastElementChild;
-      halvesEl = document.createElement('div'); halvesEl.className = 'dk-halves'; document.body.appendChild(halvesEl);
+      dk.layers.insertAdjacentHTML('beforeend', scene);
+      under = dk.layers.lastElementChild;
+      halvesEl = document.createElement('div'); halvesEl.className = 'dk-halves'; dk.layers.appendChild(halvesEl);
       const W = innerWidth, H = innerHeight, BL = Math.hypot(.6656 * W, 1.28 * H) + 2;
       const line = (stroke, w, op) => `<line x1="${f(.8128 * W)}" y1="${f(-.14 * H)}" x2="${f(.1472 * W)}" y2="${f(1.14 * H)}" stroke="${stroke}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round" stroke-dasharray="${f(BL)} ${f(BL)}" stroke-dashoffset="${f(BL)}"/>`;
-      document.body.insertAdjacentHTML('beforeend', `<svg class="dk-blade" viewBox="0 0 ${W} ${H}" aria-hidden="true">${line('#2a0d16', 8, .28)}${line('#7d7886', 3.4, 1)}${line('#fff', 1.6, 1)}</svg>`);
-      blade = document.body.lastElementChild; blade._BL = BL;
-      flash = document.createElement('div'); flash.className = 'dk-flash'; document.body.appendChild(flash);
+      dk.layers.insertAdjacentHTML('beforeend', `<svg class="dk-blade" viewBox="0 0 ${W} ${H}" aria-hidden="true">${line('#2a0d16', 8, .28)}${line('#7d7886', 3.4, 1)}${line('#fff', 1.6, 1)}</svg>`);
+      blade = dk.layers.lastElementChild; blade._BL = BL;
+      flash = document.createElement('div'); flash.className = 'dk-flash'; dk.layers.appendChild(flash);
     }
     function bloodSvg(W, H, clip) {
       let k = 23; const r = () => (k = (k * 9301 + 49297) % 233280) / 233280;
@@ -117,9 +117,9 @@ DK.register('slash', {
     }
     function makeHalf(clip) {
       const S = scroller(), wrap = document.createElement('div'); wrap.className = 'dk-half';
-      const sheet = S.cloneNode(true); sheet.removeAttribute('id'); sheet.className = 'dk-sheet';
+      const sheet = S.cloneNode(true); sheet.removeAttribute('id'); sheet.className = S.className + ' dk-sheet';
       sheet.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
-      const bs = getComputedStyle(document.body); sheet.style.backgroundImage = bs.backgroundImage; sheet.style.backgroundColor = bs.backgroundColor; sheet.style.clipPath = clip;
+      const bs = (dk.pageBg ? dk.pageBg() : getComputedStyle(document.body)); sheet.style.backgroundImage = bs.backgroundImage; sheet.style.backgroundColor = bs.backgroundColor; sheet.style.clipPath = clip;
       wrap.appendChild(sheet);
       if (!dk.reduce) wrap.insertAdjacentHTML('beforeend', bloodSvg(innerWidth, innerHeight, clip));
       halvesEl.appendChild(wrap); sheet.scrollTop = S.scrollTop;
